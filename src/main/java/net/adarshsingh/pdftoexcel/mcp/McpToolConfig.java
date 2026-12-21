@@ -29,6 +29,10 @@ import tools.jackson.databind.json.JsonMapper;
  * So we describe each tool ourselves: a name, a description, an input schema (the JSON
  * that says which inputs the tool accepts), and the Java code to run when it's called.
  *
+ * The "annotations" on each tool are hints ChatGPT uses to decide whether to ask the user
+ * before running it. The values in order are: title, readOnly, destructive, idempotent,
+ * openWorld, returnDirect. OpenAI's review rules (section 6.3) say how each must be set.
+ *
  * Spring AI looks for one bean that is a List of tool specifications and publishes every
  * tool in it on /mcp. That's the pdfTableTools() method below.
  */
@@ -123,7 +127,12 @@ public class McpToolConfig {
                 .title("Find tables in a PDF")
                 .description(FIND_TABLES_DESCRIPTION)
                 .inputSchema(readJson(jsonMapper, FIND_TABLES_SCHEMA))
-                .annotations(readOnlyAnnotations("Find tables in a PDF"))
+                .annotations(new ToolAnnotations("Find tables in a PDF",
+                        true,    // readOnly: it only reads the PDF and returns a preview
+                        false,   // destructive: nothing is deleted or overwritten
+                        true,    // idempotent: the same PDF gives the same answer every time
+                        false,   // openWorld: it only touches the file the user attached
+                        null))
                 .meta(Map.of(
                         // This is the line that makes ChatGPT pass the attached PDF to us.
                         "openai/fileParams", List.of("pdf"),
@@ -155,7 +164,12 @@ public class McpToolConfig {
                 .title("Export tables to Excel")
                 .description(EXPORT_TABLES_DESCRIPTION)
                 .inputSchema(readJson(jsonMapper, EXPORT_TABLES_SCHEMA))
-                .annotations(readOnlyAnnotations("Export tables to Excel"))
+                .annotations(new ToolAnnotations("Export tables to Excel",
+                        false,   // readOnly: false, because it creates a new file (OpenAI's rule 6.3)
+                        false,   // destructive: it only adds a file, it never deletes or overwrites
+                        false,   // idempotent: each call makes a new file with a new link
+                        false,   // openWorld: it only works on the user's own document
+                        null))
                 .meta(Map.of(
                         "openai/toolInvocation/invoking", "Building your spreadsheet…",
                         "openai/toolInvocation/invoked", "Spreadsheet ready"))
@@ -184,15 +198,6 @@ public class McpToolConfig {
     }
 
     // ------------------------------------------------------------------ shared helpers
-
-    /**
-     * Both tools only read the user's file and make a temporary download; they don't change
-     * anything in the user's accounts. ChatGPT uses these hints to decide whether to ask first.
-     */
-    private static ToolAnnotations readOnlyAnnotations(String title) {
-        // Arguments in order: title, readOnly, destructive, idempotent, openWorld, returnDirect
-        return new ToolAnnotations(title, true, false, true, false, null);
-    }
 
     /** A piece of tool code that may throw an exception. */
     @FunctionalInterface

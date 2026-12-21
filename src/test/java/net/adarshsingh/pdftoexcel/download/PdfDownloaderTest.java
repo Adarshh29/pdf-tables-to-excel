@@ -85,6 +85,14 @@ class PdfDownloaderTest {
     }
 
     @Test
+    void explainsWhenTheFileServerCannotBeReached() {
+        server.stop(0);
+        assertThatThrownBy(() -> relaxed().download(base + "/invoice.pdf", temp.resolve("x")))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("couldn't download the PDF");
+    }
+
+    @Test
     void productionSettingsRefusePlainHttp() {
         PdfDownloader strict = new PdfDownloader(2 * 1024 * 1024, false, false);
         assertThatThrownBy(() -> strict.download(base + "/invoice.pdf", temp.resolve("x")))

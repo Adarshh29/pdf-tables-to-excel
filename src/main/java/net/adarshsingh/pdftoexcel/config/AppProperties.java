@@ -18,6 +18,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param allowHttpDownloads  if false (the safe default), PDFs can only be fetched over https.
  * @param allowPrivateHosts   if false (the safe default), PDFs can't be fetched from local or private
  *                            network addresses. Only turned on in tests.
+ * @param openaiChallengeToken the token OpenAI gives you when you submit the app, to prove you own
+ *                            this server. Served at /.well-known/openai-apps-challenge. Empty until then.
  */
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
@@ -27,7 +29,8 @@ public record AppProperties(
         @DefaultValue("1h") Duration fileLifetime,
         @DefaultValue("pdf-to-excel-files") Path storageDir,
         @DefaultValue("false") boolean allowHttpDownloads,
-        @DefaultValue("false") boolean allowPrivateHosts) {
+        @DefaultValue("false") boolean allowPrivateHosts,
+        @DefaultValue("") String openaiChallengeToken) {
 
     /** The size limit in bytes, which is what the code actually compares against. */
     public long maxFileSizeBytes() {

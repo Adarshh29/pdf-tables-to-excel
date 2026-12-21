@@ -19,7 +19,8 @@ It talks to ChatGPT through **MCP (Model Context Protocol)**, the standard AI as
 | Files deleted after 1 hour; file contents never logged | Done |
 | Safe downloading (https only, no private network addresses, size cap, PDF check) | Done |
 | Command-line converter for testing on your own PDFs | Done |
-| 66 automated tests, including a full ChatGPT-style round trip | Done |
+| 68 automated tests, including a full ChatGPT-style round trip | Done |
+| Dockerfile for hosting, and OpenAI's domain check endpoint | Done |
 | Scanned PDFs (needs OCR) | Later |
 | Visual widget inside ChatGPT | Later |
 | Background queue for very large files (RabbitMQ) | Later |
@@ -172,6 +173,28 @@ ChatGPT can only reach a server on a public **https** address, so your laptop ne
 
 ChatGPT shows the preview, then a download link. The tunnel address changes each time you restart cloudflared, so repeat steps 2 and 3 when it does.
 
+## Deploying
+
+The `Dockerfile` builds the app and runs it on Java 21 with a font installed (Apache POI needs one to size Excel columns). It fits in 0.5 GB of memory: a test run used about 205 MB while converting the 10-page sample.
+
+On [Railway](https://railway.com):
+
+1. Create a project from this GitHub repository. Railway finds the `Dockerfile` and builds it.
+2. Under the service's **Settings**, generate a public domain, for example `something.up.railway.app`.
+3. Under **Variables**, add `APP_PUBLIC_BASE_URL` set to that address with `https://` in front.
+4. Redeploy, then open the address. You should see "PDF tables to Excel is running."
+
+ChatGPT then connects to `https://something.up.railway.app/mcp`.
+
+On Railway's Free plan the service sleeps after a few minutes without traffic and wakes on the next request, which adds a few seconds to the first call. Files are also cleared when it sleeps, so a download link only works while the server is awake. The Hobby plan keeps it running.
+
+## Submitting to ChatGPT
+
+OpenAI's [submission guide](https://developers.openai.com/apps-sdk/deploy/submission) has the full steps. Two parts touch this code:
+
+- **Domain check.** The dashboard gives you a token. Set it as the `APP_OPENAI_CHALLENGE_TOKEN` variable and redeploy; the server then returns it at `/.well-known/openai-apps-challenge`.
+- **Tool hints.** `find_tables` is marked read-only. `export_tables` is not, because it creates a file, which is what OpenAI's rule 6.3 asks for. Neither is destructive, and both only touch the user's own file.
+
 ## Settings
 
 All settings live in `src/main/resources/application.properties` and can be overridden with environment variables.
@@ -185,6 +208,7 @@ All settings live in `src/main/resources/application.properties` and can be over
 | `app.storage-dir` | `APP_STORAGE_DIR` | system temp folder | Where temporary files live |
 | `app.allow-http-downloads` | `APP_ALLOW_HTTP_DOWNLOADS` | `false` | Test-only: allow plain http links |
 | `app.allow-private-hosts` | `APP_ALLOW_PRIVATE_HOSTS` | `false` | Test-only: allow local network links |
+| `app.openai-challenge-token` | `APP_OPENAI_CHALLENGE_TOKEN` | empty | OpenAI's domain check token |
 | `server.port` | `PORT` | `8080` | The port the server listens on (Railway sets `PORT` for you) |
 
 ## Safety and privacy choices
@@ -206,7 +230,7 @@ All settings live in `src/main/resources/application.properties` and can be over
 ## Next steps
 
 1. Add 20 real PDFs with answer keys and report the real accuracy.
-2. Deploy to a public host and test from ChatGPT end to end.
+2. Deploy and test from ChatGPT end to end.
 3. Background jobs for big files, then OCR.
 4. Privacy policy page, then app submission (needs OpenAI identity verification).
 

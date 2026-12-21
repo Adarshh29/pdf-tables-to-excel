@@ -74,6 +74,9 @@ public class PdfDownloader {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 throw new IOException("The download was interrupted.", e);
+            } catch (IOException e) {
+                // The file server couldn't be reached or the connection dropped.
+                throw new IllegalArgumentException("I couldn't download the PDF. Please try attaching it again.");
             }
 
             int status = response.statusCode();

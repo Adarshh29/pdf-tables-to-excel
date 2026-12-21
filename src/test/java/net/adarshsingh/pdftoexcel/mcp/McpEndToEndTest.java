@@ -45,7 +45,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
         "app.allow-http-downloads=true",
         "app.allow-private-hosts=true",
         "app.public-base-url=http://downloads.test",
-        "app.storage-dir=${java.io.tmpdir}/pdf-to-excel-test"
+        "app.storage-dir=${java.io.tmpdir}/pdf-to-excel-test",
+        "app.openai-challenge-token=test-challenge-token"
 })
 class McpEndToEndTest {
 
@@ -93,6 +94,10 @@ class McpEndToEndTest {
             Tool findTables = tools.stream().filter(t -> t.name().equals("find_tables")).findFirst().orElseThrow();
             assertThat(findTables.meta()).containsEntry("openai/fileParams", List.of("pdf"));
             assertThat(findTables.annotations().readOnlyHint()).isTrue();
+            Tool exportTables = tools.stream().filter(t -> t.name().equals("export_tables")).findFirst().orElseThrow();
+            // export_tables creates a file, so OpenAI's rules say it is not read-only.
+            assertThat(exportTables.annotations().readOnlyHint()).isFalse();
+            assertThat(exportTables.annotations().destructiveHint()).isFalse();
             assertThat((List<Object>) findTables.inputSchema().get("required")).containsExactly("pdf");
         }
     }
@@ -155,6 +160,16 @@ class McpEndToEndTest {
             assertThat(badRange.isError()).isTrue();
             assertThat(((TextContent) badRange.content().get(0)).text()).contains("10 pages");
         }
+    }
+
+    @Test
+    void answersOpenAisDomainCheckWithTheConfiguredToken() throws Exception {
+        HttpResponse<String> response = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/.well-known/openai-apps-challenge")).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo("test-challenge-token");
+        assertThat(response.headers().firstValue("Content-Type").orElse("")).startsWith("text/plain");
     }
 
     @Test
