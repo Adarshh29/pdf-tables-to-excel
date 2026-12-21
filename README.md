@@ -1,8 +1,10 @@
-# PDF tables to Excel (ChatGPT app)
+# Sheetsmith: PDF tables to Excel in ChatGPT
 
 [![Tests](https://github.com/Adarshh29/pdf-tables-to-excel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Adarshh29/pdf-tables-to-excel/actions/workflows/ci.yml)
 
-A Java server that ChatGPT can call to pull the tables out of a PDF and hand back a clean Excel file.
+Built by [Adarsh Singh](https://adarshsingh.net).
+
+Sheetsmith is a Java server that ChatGPT can call to pull the tables out of a PDF and hand back a clean Excel file.
 
 Someone in ChatGPT attaches a PDF and types "turn this into Excel". ChatGPT calls this server, which finds every table, shows a preview in the chat, and returns a download link to an `.xlsx` file with one sheet per table.
 
@@ -184,7 +186,7 @@ On [Railway](https://railway.com):
 1. Create a project from this GitHub repository. Railway finds the `Dockerfile` and builds it.
 2. Under the service's **Settings**, generate a public domain, for example `something.up.railway.app`.
 3. Under **Variables**, add `APP_PUBLIC_BASE_URL` set to that address with `https://` in front.
-4. Redeploy, then open the address. You should see "PDF tables to Excel is running."
+4. Redeploy, then open the address. You should see "Sheetsmith is running."
 
 ChatGPT then connects to `https://something.up.railway.app/mcp`.
 

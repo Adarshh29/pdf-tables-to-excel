@@ -57,6 +57,6 @@ public class DownloadController {
     public ResponseEntity<String> home() {
         return ResponseEntity.ok()
                 .contentType(MediaType.TEXT_PLAIN)
-                .body("PDF tables to Excel is running. ChatGPT connects to /mcp.\n");
+                .body("Sheetsmith is running. ChatGPT connects to /mcp.\n");
     }
 }
