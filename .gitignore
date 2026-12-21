@@ -1,0 +1,13 @@
+# Build output
+target/
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Local files you might convert while testing
+*.xlsx
+*.csv
+!samples/answer-keys/*.csv
