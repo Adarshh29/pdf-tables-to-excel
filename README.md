@@ -1,5 +1,7 @@
 # PDF tables to Excel (ChatGPT app)
 
+[![Tests](https://github.com/Adarshh29/pdf-tables-to-excel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Adarshh29/pdf-tables-to-excel/actions/workflows/ci.yml)
+
 A Java server that ChatGPT can call to pull the tables out of a PDF and hand back a clean Excel file.
 
 Someone in ChatGPT attaches a PDF and types "turn this into Excel". ChatGPT calls this server, which finds every table, shows a preview in the chat, and returns a download link to an `.xlsx` file with one sheet per table.
