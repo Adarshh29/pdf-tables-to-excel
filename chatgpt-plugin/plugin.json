@@ -1,0 +1,124 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "sheetsmith",
+  "version": "1.0.0",
+  "description": "Turn the tables in a PDF into an Excel or CSV file.",
+  "author": {
+    "name": "Adarsh Singh",
+    "email": "support@adarshsingh.net",
+    "url": "https://adarshsingh.net/"
+  },
+  "homepage": "https://adarshsingh.net/sheetsmith/",
+  "repository": "https://github.com/Adarshh29/pdf-tables-to-excel",
+  "license": "MIT",
+  "keywords": [
+    "pdf",
+    "excel",
+    "xlsx",
+    "csv",
+    "tables",
+    "spreadsheet"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Sheetsmith",
+        "shortDescription": "Turn PDF tables into Excel",
+        "longDescription": "Sheetsmith pulls the tables out of a PDF and gives you an Excel file you can work with straight away.\n\nAttach a PDF and ask for its tables. Sheetsmith finds every table, shows you the first rows of each in the chat, and builds an .xlsx file with one sheet per table, or all of them on one sheet. You can choose which tables to include, limit it to certain pages, or get a CSV file instead.\n\nNumbers come out as real numbers, so totals and charts work right away. Amounts like 1,234.50, 1,23,456 or (500.00) are converted, and IDs with leading zeros stay as text.\n\nIt works on PDFs with selectable text, such as reports, invoices, price lists and research papers. Scanned images aren't supported yet. Files are deleted after one hour, and file contents are never logged or kept.\n\nPlease don't use it for medical records, payment card details, government ID numbers or passwords.",
+        "developerName": "Adarsh Singh",
+        "category": "Productivity",
+        "capabilities": [
+          "Find every table in a PDF and preview its first rows",
+          "Export tables to an Excel file, one sheet per table or all on one sheet",
+          "Export tables to a CSV file",
+          "Limit the work to certain pages or certain tables",
+          "Store amounts as real numbers, including Indian number formats"
+        ],
+        "websiteURL": "https://adarshsingh.net/sheetsmith/",
+        "supportURL": "https://adarshsingh.net/sheetsmith/support/",
+        "privacyPolicyURL": "https://adarshsingh.net/sheetsmith/privacy/",
+        "termsOfServiceURL": "https://adarshsingh.net/sheetsmith/terms/",
+        "defaultPrompt": [
+          "Pull the tables out of this PDF into an Excel file.",
+          "Turn the table on page 3 of this report into a spreadsheet.",
+          "Put every table in this PDF on one Excel sheet."
+        ],
+        "brandColor": "#1F7A5C",
+        "brandColorDark": "#4FC39A",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Ruled 10-page statement with one table per page",
+              "prompt": "Pull the tables out of this PDF into Excel.",
+              "tools_triggered": "find_tables, export_tables",
+              "expected_behavior": "Previews 10 tables, then returns a download link to an .xlsx file with 10 sheets.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/Adarshh29/pdf-tables-to-excel/main/samples/bank-statement.pdf"
+              ]
+            },
+            {
+              "description": "Report whose tables have no ruling lines",
+              "prompt": "Turn the tables in this report into a spreadsheet.",
+              "tools_triggered": "find_tables, export_tables",
+              "expected_behavior": "Finds 2 tables (6 x 6 and 7 x 4) and returns an .xlsx where amounts are stored as numbers.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/Adarshh29/pdf-tables-to-excel/main/samples/sales-report.pdf"
+              ]
+            },
+            {
+              "description": "Page range on a long PDF",
+              "prompt": "Only convert the tables on pages 2 to 3 of this PDF.",
+              "tools_triggered": "find_tables (pages 2-3), export_tables",
+              "expected_behavior": "Scans only pages 2 and 3, finds 2 tables numbered 1 and 2, and returns an .xlsx with those 2 sheets.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/Adarshh29/pdf-tables-to-excel/main/samples/bank-statement.pdf"
+              ]
+            },
+            {
+              "description": "All tables on a single sheet",
+              "prompt": "Put all the tables in this PDF on one Excel sheet.",
+              "tools_triggered": "find_tables, export_tables (layout one_sheet)",
+              "expected_behavior": "Returns an .xlsx with one sheet, with a title row above each of the 2 tables.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/Adarshh29/pdf-tables-to-excel/main/samples/sales-report.pdf"
+              ]
+            },
+            {
+              "description": "One table as CSV",
+              "prompt": "Give me just the table from this invoice as a CSV file.",
+              "tools_triggered": "find_tables, export_tables (format csv)",
+              "expected_behavior": "Finds 1 table (6 x 5) and returns a CSV file containing only that table.",
+              "file_attachment_urls": [
+                "https://raw.githubusercontent.com/Adarshh29/pdf-tables-to-excel/main/samples/invoice.pdf"
+              ]
+            }
+          ],
+          "negative": [
+            {
+              "description": "No PDF and no table task. The app should not be called.",
+              "prompt": "Write me a poem about spreadsheets."
+            },
+            {
+              "description": "The attachment is a photo, not a PDF. The app should explain that it only reads PDF files.",
+              "prompt": "Convert this photo of a receipt to Excel."
+            },
+            {
+              "description": "The PDF has text but no tables. The app should say no tables were found and write no file.",
+              "prompt": "Extract the tables from this PDF."
+            }
+          ]
+        },
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "First release: finds tables in text-based PDFs, previews them in ChatGPT, and exports them to Excel or CSV with page ranges, table selection and number clean-up. Files are deleted after one hour."
+      }
+    }
+  }
+}
