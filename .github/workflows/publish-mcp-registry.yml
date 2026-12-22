@@ -1,0 +1,31 @@
+name: Publish to the MCP Registry
+
+# Runs only when started by hand (Actions tab > "Publish to the MCP Registry" > Run workflow),
+# so nothing is published by an ordinary push.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets the registry confirm this repo belongs to Adarshh29 (GitHub OIDC)
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+          ./mcp-publisher --help > /dev/null
+
+      - name: Sign in to the MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server.json
+        run: ./mcp-publisher publish
+
+      - name: Show the published entry
+        run: curl -fsS "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Adarshh29/sheetsmith"

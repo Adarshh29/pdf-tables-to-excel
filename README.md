@@ -10,6 +10,33 @@ Someone in ChatGPT attaches a PDF and types "turn this into Excel". ChatGPT call
 
 It talks to ChatGPT through **MCP (Model Context Protocol)**, the standard AI assistants use to call outside tools. Everything on the server is Java.
 
+## Use it in your own app
+
+Sheetsmith is live and free to use, with no sign-in. Add this MCP server address to any app that supports remote MCP servers:
+
+```
+https://sheetsmith-production.up.railway.app/mcp
+```
+
+- **ChatGPT:** in developer mode, add a custom MCP server with that URL and **No authentication** (steps below, under "Connecting it to ChatGPT"). You can then attach a PDF directly.
+- **Claude:** go to Settings > Connectors > **Add custom connector**, name it Sheetsmith and paste the URL.
+- **Claude Code:**
+  ```bash
+  claude mcp add --transport http sheetsmith https://sheetsmith-production.up.railway.app/mcp
+  ```
+- **Cursor:** add this to `~/.cursor/mcp.json`:
+  ```json
+  { "mcpServers": { "sheetsmith": { "url": "https://sheetsmith-production.up.railway.app/mcp" } } }
+  ```
+- **VS Code:** add this to `.vscode/mcp.json`:
+  ```json
+  { "servers": { "sheetsmith": { "type": "http", "url": "https://sheetsmith-production.up.railway.app/mcp" } } }
+  ```
+
+Outside ChatGPT, give it a link to the PDF (an `https://` address) instead of attaching the file, for example: "Pull the tables out of https://example.com/report.pdf into Excel." The server sleeps when idle, so the first request can take a few seconds.
+
+Sheetsmith is also described in [`server.json`](server.json) for the official [MCP Registry](https://registry.modelcontextprotocol.io).
+
 ## What's in this first version
 
 | Part | Status |

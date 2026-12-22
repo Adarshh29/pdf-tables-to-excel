@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Adarshh29/sheetsmith",
+  "title": "Sheetsmith",
+  "description": "Find the tables in a PDF and export them to an Excel (.xlsx) or CSV file. Free, no sign-in.",
+  "version": "1.0.0",
+  "websiteUrl": "https://adarshsingh.net/sheetsmith/",
+  "repository": {
+    "url": "https://github.com/Adarshh29/pdf-tables-to-excel",
+    "source": "github",
+    "id": "1506242421"
+  },
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/Adarshh29/pdf-tables-to-excel/main/chatgpt-plugin/assets/logo.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"],
+      "theme": "light"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/Adarshh29/pdf-tables-to-excel/main/chatgpt-plugin/assets/logo-dark.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"],
+      "theme": "dark"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sheetsmith-production.up.railway.app/mcp"
+    }
+  ]
+}
